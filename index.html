@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08111f" />
+    <link rel="icon" type="image/png" href="./logo2.png" />
+    <link rel="apple-touch-icon" href="./logo2.png" />
+    <title>Autopilot — Seu dinheiro sob controle</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="startup-screen" id="startupScreen" role="dialog" aria-label="Iniciando AUTOPILOT" aria-modal="true">
+      <div class="startup-grid" aria-hidden="true"></div>
+      <div class="startup-scan" aria-hidden="true"></div>
+      <div class="startup-brand">
+        <div class="startup-logo-mask">
+          <img src="./logo2.png" alt="AUTOPILOT" />
+          <span class="startup-glow" aria-hidden="true"></span>
+        </div>
+        <p>Seu dinheiro sob controle</p>
+      </div>
+      <div class="startup-loading" aria-label="Carregando">
+        <span></span>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#dashboard" id="brandLink" aria-label="Autopilot, página inicial">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="./logo2.png" alt="AUTOPILOT" />
+          </span>
+          <span>AUTOPILOT</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegação principal">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span class="nav-icon">⌂</span><span>Visão geral</span>
+          </button>
+          <button class="nav-item" data-view="bills" type="button">
+            <span class="nav-icon">▦</span><span>Contas</span>
+            <span class="nav-count" id="pendingCount">0</span>
+          </button>
+          <button class="nav-item" data-view="statement" type="button">
+            <span class="nav-icon">≡</span><span>Extrato</span>
+          </button>
+          <button class="nav-item" data-view="reserve" type="button">
+            <span class="nav-icon">◈</span><span>Reserva</span>
+          </button>
+          <button class="nav-item" data-view="simulation" type="button">
+            <span class="nav-icon">≋</span><span>Simulação</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="nav-item" data-view="assistant" type="button">
+            <span class="nav-icon ai-icon">✦</span><span>AUTOPILOT AI</span>
+          </button>
+          <div class="profile">
+            <div class="avatar">JS</div>
+            <div><strong>João Silva</strong><small>Plano pessoal</small></div>
+            <button class="icon-button" type="button" aria-label="Abrir menu do perfil" id="profileMenu">•••</button>
+            <div class="profile-dropdown" id="profileDropdown" hidden>
+              <button type="button" id="editProfileBalance">Atualizar saldo</button>
+              <button type="button" id="resetDemoData">Restaurar dados de exemplo</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="menu-button" id="menuButton" type="button" aria-label="Abrir menu">☰</button>
+          <div>
+            <p class="eyebrow">Central financeira</p>
+            <h1 id="pageTitle">Visão geral</h1>
+          </div>
+          <div class="topbar-actions">
+            <div class="status-pill"><span></span> Dados locais</div>
+            <button class="secondary-button" id="importStatementButton" type="button">↥ Importar extrato</button>
+            <button class="primary-button" id="addBillButton" type="button">+ Nova conta</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView">
+          <div class="balance-grid">
+            <article class="balance-card clickable-card" data-view-target="reserve">
+              <div class="card-heading"><span>Saldo informado</span><button class="icon-button edit-balance" type="button" aria-label="Editar saldo">✎</button></div>
+              <strong class="balance-amount" id="totalBalance">R$ 0,00</strong>
+              <p id="balanceUpdated">Atualizado agora</p>
+              <button class="text-button edit-balance" type="button">Atualizar saldo</button>
+            </article>
+
+            <article class="balance-card protected clickable-card" data-view-target="reserve">
+              <div class="card-heading"><span>Reserva protegida</span><span class="trend">Seguro</span></div>
+              <strong class="balance-amount" id="protectedBalance">R$ 0,00</strong>
+              <div class="progress-track"><span id="reserveProgress"></span></div>
+              <p id="reserveProgressText">0% do saldo protegido</p>
+            </article>
+
+            <article class="balance-card available clickable-card" data-view-target="simulation">
+              <div class="card-heading"><span>Disponível para pagamentos</span><span class="trend">Livre</span></div>
+              <strong class="balance-amount" id="availableBalance">R$ 0,00</strong>
+              <p id="availableHint">Após proteger sua reserva</p>
+            </article>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card clickable-card" data-view-target="bills"><div class="metric-icon">▦</div><div><span>Contas cadastradas</span><strong id="totalBills">0</strong></div></article>
+            <article class="metric-card clickable-card" data-view-target="simulation"><div class="metric-icon orange">◷</div><div><span>Pagamentos previstos</span><strong id="plannedPayments">R$ 0,00</strong></div></article>
+            <article class="metric-card clickable-card" data-view-target="bills"><div class="metric-icon red">!</div><div><span>Contas pendentes</span><strong id="pendingBills">0</strong></div></article>
+            <article class="metric-card clickable-card" data-view-target="bills"><div class="metric-icon green">✓</div><div><span>Contas pagas</span><strong id="paidBills">0</strong></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel health-panel clickable-card" data-view-target="assistant">
+              <div class="panel-heading"><div><p class="eyebrow">Diagnóstico</p><h2>Saúde financeira</h2></div><span class="health-badge" id="healthBadge">Em análise</span></div>
+              <div class="health-content">
+                <div class="health-ring" id="healthRing"><div><strong id="healthScore">0</strong><span>/100</span></div></div>
+                <div class="health-copy"><strong id="healthTitle">Comece seu planejamento</strong><p id="healthDescription">Defina seu saldo e sua reserva para gerar o diagnóstico.</p></div>
+              </div>
+            </article>
+
+            <article class="panel upcoming-panel clickable-card" data-view-target="bills">
+              <div class="panel-heading"><div><p class="eyebrow">Próximos vencimentos</p><h2>Pagamentos</h2></div><button class="text-button" data-view-link="bills" type="button">Ver todas</button></div>
+              <div class="bill-list" id="upcomingBills"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="statementView">
+          <div class="statement-toolbar">
+            <div>
+              <p class="eyebrow">Análise automática</p>
+              <h2>Extrato financeiro</h2>
+              <p class="panel-description">Importe seu extrato para identificar gastos supérfluos e proteger o que realmente importa.</p>
+            </div>
+            <button class="primary-button" id="statementImportButton" type="button">↥ Importar extrato</button>
+          </div>
+
+          <div class="statement-metrics">
+            <article class="metric-card"><div class="metric-icon red">↓</div><div><span>Gastos no período</span><strong id="statementSpending">R$ 0,00</strong></div></article>
+            <article class="metric-card"><div class="metric-icon orange">!</div><div><span>Possíveis gastos supérfluos</span><strong id="statementWaste">R$ 0,00</strong></div></article>
+            <article class="metric-card"><div class="metric-icon green">✓</div><div><span>Economia sugerida</span><strong id="statementSavings">R$ 0,00</strong></div></article>
+          </div>
+
+          <div class="statement-layout">
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">Movimentações</p><h2>Últimas despesas</h2></div><select id="statementFilter" aria-label="Filtrar extrato"><option value="all">Todas</option><option value="essential">Essenciais</option><option value="discretionary">Supérfluas</option></select></div>
+              <div class="statement-list" id="statementList"></div>
+            </article>
+            <article class="panel waste-panel">
+              <div class="panel-heading"><div><p class="eyebrow">AUTOPILOT AI</p><h2>Onde economizar</h2></div></div>
+              <div id="statementInsight" class="statement-insight">
+                <div class="empty-insight">Importe um extrato ou cole suas movimentações para receber uma análise.</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="billsView">
+          <div class="toolbar">
+            <div class="search-box"><span>⌕</span><input id="billSearch" type="search" placeholder="Buscar conta" /></div>
+            <select id="categoryFilter" aria-label="Filtrar por categoria">
+              <option value="all">Todas categorias</option>
+              <option value="Moradia">Moradia</option><option value="Alimentação">Alimentação</option>
+              <option value="Transporte">Transporte</option><option value="Educação">Educação</option>
+              <option value="Saúde">Saúde</option><option value="Dependentes">Dependentes</option>
+              <option value="Emergências">Emergências</option><option value="Outras despesas">Outras despesas</option>
+            </select>
+            <select id="sortBills" aria-label="Ordenar contas"><option value="dueDate">Vencimento</option><option value="priority">Prioridade</option><option value="amount">Maior valor</option></select>
+          </div>
+          <div class="bills-table-wrap">
+            <table>
+              <thead><tr><th>Conta</th><th>Categoria</th><th>Vencimento</th><th>Prioridade</th><th>Valor</th><th>Status</th><th></th></tr></thead>
+              <tbody id="billsTable"></tbody>
+            </table>
+            <div class="empty-state" id="billsEmpty"><div>▦</div><h3>Nenhuma conta encontrada</h3><p>Cadastre sua primeira conta para começar o planejamento.</p><button class="primary-button" id="emptyAddBill" type="button">Adicionar conta</button></div>
+          </div>
+        </section>
+
+        <section class="view" id="reserveView">
+          <div class="reserve-layout">
+            <article class="panel reserve-form-card">
+              <p class="eyebrow">Proteção financeira</p><h2>Configure sua reserva</h2>
+              <p class="panel-description">O valor definido será protegido antes de liberar o saldo para pagamentos.</p>
+              <form id="reserveForm" novalidate>
+                <label for="reserveAmount">Valor protegido</label>
+                <div class="currency-input"><span>R$</span><input id="reserveAmount" name="reserveAmount" inputmode="decimal" placeholder="0,00" required /></div>
+                <div class="quick-reserves"><button type="button" data-reserve="25">25%</button><button type="button" data-reserve="50">50%</button><button type="button" data-reserve="75">75%</button><button type="button" data-reserve="100">100%</button></div>
+                <label>Categorias protegidas</label>
+                <div class="category-chips" id="reserveCategories"></div>
+                <p class="form-error" id="reserveError"></p>
+                <button class="primary-button wide" type="submit">Proteger reserva</button>
+              </form>
+            </article>
+            <article class="panel reserve-summary">
+              <div class="panel-heading"><div><p class="eyebrow">Visão atual</p><h2>Reserva financeira</h2></div><span class="health-badge">Protegida</span></div>
+              <div class="reserve-donut" id="reserveDonut"><div><strong id="reservePercent">0%</strong><span>protegido</span></div></div>
+              <div class="summary-row"><span>Saldo total</span><strong id="reserveTotal">R$ 0,00</strong></div>
+              <div class="summary-row"><span>Reserva atual</span><strong class="green-text" id="reserveCurrent">R$ 0,00</strong></div>
+              <div class="summary-row"><span>Saldo livre</span><strong id="reserveAvailable">R$ 0,00</strong></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="simulationView">
+          <div class="simulation-layout">
+            <article class="panel">
+              <p class="eyebrow">Simulador</p><h2>Organizar pagamentos</h2>
+              <p class="panel-description">Selecione contas para simular uma decisão sem realizar movimentações financeiras.</p>
+              <div id="simulationBills" class="simulation-list"></div>
+              <button class="primary-button wide" id="runSimulation" type="button">Executar simulação</button>
+            </article>
+            <article class="panel simulation-result" id="simulationResult">
+              <div class="simulation-empty"><div>≋</div><h3>Pronto para simular</h3><p>Selecione as contas e veja a recomendação baseada no saldo disponível.</p></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="assistantView">
+          <div class="assistant-layout">
+            <article class="panel assistant-card">
+              <div class="assistant-heading"><div class="assistant-logo"><img src="./logo2.png" alt="" /></div><div><p class="eyebrow">Assistente financeiro</p><h2>AUTOPILOT AI</h2></div><span class="demo-pill" id="aiMode">Regras locais</span></div>
+              <div class="assistant-messages" id="assistantMessages"></div>
+              <form class="assistant-input" id="assistantForm">
+                <input id="assistantQuestion" autocomplete="off" placeholder="Pergunte sobre seu planejamento..." />
+                <button type="submit" aria-label="Enviar pergunta">➤</button>
+              </form>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="modalBackdrop" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-heading"><div><p class="eyebrow" id="modalEyebrow">Nova despesa</p><h2 id="modalTitle">Cadastrar conta</h2></div><button class="icon-button" id="closeModal" type="button" aria-label="Fechar">×</button></div>
+        <form id="billForm" novalidate>
+          <input type="hidden" id="billId" />
+          <div class="form-grid">
+            <div class="field full"><label for="billName">Nome da conta</label><input id="billName" required placeholder="Ex.: Aluguel" /></div>
+            <div class="field"><label for="billAmount">Valor</label><div class="currency-input"><span>R$</span><input id="billAmount" inputmode="decimal" required placeholder="0,00" /></div></div>
+            <div class="field"><label for="billCategory">Categoria</label><select id="billCategory" required><option value="Moradia">Moradia</option><option value="Alimentação">Alimentação</option><option value="Transporte">Transporte</option><option value="Educação">Educação</option><option value="Saúde">Saúde</option><option value="Dependentes">Dependentes</option><option value="Emergências">Emergências</option><option value="Outras despesas">Outras despesas</option></select></div>
+            <div class="field"><label for="billDueDate">Vencimento</label><input id="billDueDate" type="date" required /></div>
+            <div class="field"><label for="billPriority">Prioridade</label><select id="billPriority" required><option value="3">Alta</option><option value="2" selected>Média</option><option value="1">Baixa</option></select></div>
+            <div class="field full"><label for="billDescription">Descrição</label><input id="billDescription" placeholder="Detalhes opcionais" /></div>
+            <div class="field"><label for="billRecurrence">Recorrência</label><select id="billRecurrence"><option value="Não recorrente">Não recorrente</option><option value="Mensal">Mensal</option><option value="Semanal">Semanal</option><option value="Anual">Anual</option></select></div>
+            <div class="field"><label for="billNotes">Observações</label><input id="billNotes" placeholder="Opcional" /></div>
+          </div>
+          <p class="form-error" id="billError"></p>
+          <div class="modal-actions"><button class="secondary-button" id="cancelModal" type="button">Cancelar</button><button class="primary-button" type="submit">Salvar conta</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="statementModalBackdrop" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="statementModalTitle">
+        <div class="modal-heading">
+          <div><p class="eyebrow">Dados locais</p><h2 id="statementModalTitle">Importar extrato</h2></div>
+          <button class="icon-button" id="closeStatementModal" type="button" aria-label="Fechar">×</button>
+        </div>
+        <form id="statementForm">
+          <div class="field">
+            <label for="statementFile">Arquivo CSV</label>
+            <input id="statementFile" type="file" accept=".csv,text/csv,text/plain" />
+          </div>
+          <div class="field" style="margin-top:14px">
+            <label for="statementText">Ou cole as movimentações</label>
+            <textarea id="statementText" rows="8" placeholder="Exemplo:&#10;17/12/2026;Netflix;-55,90&#10;17/12/2026;Supermercado;-320,00&#10;18/12/2026;Salário;5000,00"></textarea>
+          </div>
+          <p class="form-error" id="statementError"></p>
+          <div class="modal-actions"><button class="secondary-button" id="cancelStatementModal" type="button">Cancelar</button><button class="primary-button" type="submit">Analisar extrato</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="balanceModalBackdrop" role="presentation">
+      <div class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="balanceModalTitle">
+        <div class="modal-heading"><div><p class="eyebrow">Saldo informado</p><h2 id="balanceModalTitle">Atualizar saldo</h2></div><button class="icon-button" id="closeBalanceModal" type="button" aria-label="Fechar">×</button></div>
+        <form id="balanceForm">
+          <div class="field"><label for="balanceInput">Saldo disponível</label><div class="currency-input"><span>R$</span><input id="balanceInput" inputmode="decimal" required /></div></div>
+          <p class="form-error" id="balanceError"></p>
+          <div class="modal-actions"><button class="secondary-button" id="cancelBalanceModal" type="button">Cancelar</button><button class="primary-button" type="submit">Salvar saldo</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./finance.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

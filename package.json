@@ -1,0 +1,11 @@
+{
+  "name": "autopilot-finance-stage1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prototype of the Autopilot personal finance platform",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "test": "node --test tests/*.test.js",
+    "start:ai": "powershell -ExecutionPolicy Bypass -File ./start-ai.ps1"
+  }
+}
